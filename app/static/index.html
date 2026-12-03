@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PitWall – F1 race winner predictions</title>
+<meta name="description" content="Win probabilities for every Formula 1 driver, from a model tested on races it never saw.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2316202A'/%3E%3Crect x='3' y='11' width='4' height='2' fill='%23C8102E'/%3E%3Crect x='7' y='11' width='3' height='2' fill='%23fff'/%3E%3Crect x='10' y='11' width='3' height='2' fill='%23C8102E'/%3E%3Cpath d='M4 9 L8 3 L12 9' stroke='%23fff' stroke-width='1.6' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --surface: #EEF0F2;
+  --panel: #FFFFFF;
+  --ink: #16202A;
+  --ink-2: #4E5966;
+  --rule: #D3D9DF;
+  --kerb: #C8102E;
+  --bar: #1F5FBF;
+  --bar-track: #E3E8EE;
+  --s-post: #1F5FBF;
+  --s-pre: #9B4DCA;
+  --s-pole: #D4572A;
+  --good: #1E7B46;
+  --focus: #1F5FBF;
+  --radius-row: 3px;
+  --radius-panel: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface: #1A1F25; --panel: #232A31; --ink: #E8ECEF; --ink-2: #A5B0BB;
+    --rule: #38414B; --bar: #5B8FE0; --bar-track: #2E363F;
+    --s-post: #5B8FE0; --s-pre: #B07AE0; --s-pole: #E07040; --good: #5CC08A; --focus: #8DB4F0;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--surface); color: var(--ink);
+  font: 400 16px/1.5 "Barlow", system-ui, sans-serif;
+}
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+
+/* ---- header + kerb ---- */
+header.wrap { padding-top: 22px; padding-bottom: 18px; }
+.brand { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.brand h1 {
+  margin: 0; font: 700 34px/1 "Barlow Condensed", sans-serif; letter-spacing: .01em;
+}
+.brand p { margin: 0; color: var(--ink-2); font-size: 15px; }
+.kerb {
+  height: 8px;
+  background: repeating-linear-gradient(90deg, var(--kerb) 0 28px, #FFFFFF 28px 56px);
+}
+
+/* ---- controls ---- */
+.controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; padding: 22px 0 6px; }
+.field label { display: block; font-size: 13px; color: var(--ink-2); margin-bottom: 4px; }
+select {
+  font: 500 16px "Barlow", sans-serif; color: var(--ink); background: var(--panel);
+  border: 1px solid var(--rule); border-radius: 6px; padding: 9px 12px; min-width: 300px; max-width: 100%;
+}
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; background: var(--panel); }
+.seg button {
+  font: 500 15px "Barlow", sans-serif; color: var(--ink-2); background: none; border: 0;
+  padding: 9px 14px; cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.seg button:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ---- race headline ---- */
+.race-head { padding: 18px 0 14px; }
+.race-head h2 {
+  margin: 0; font: 700 clamp(40px, 7vw, 76px)/.95 "Barlow Condensed", sans-serif;
+  letter-spacing: -.005em; text-wrap: balance;
+}
+.race-head .sub { margin: 8px 0 0; color: var(--ink-2); font-size: 17px; }
+.verdict { margin-top: 12px; font-size: 16px; font-weight: 500; }
+.verdict .hit { color: var(--good); }
+
+/* ---- layout ---- */
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+/* ---- timing tower ---- */
+.tower { background: var(--panel); border-radius: var(--radius-panel); padding: 8px 0; }
+.tower-head, .row-main {
+  display: grid; grid-template-columns: 34px 5px 64px minmax(0, 1fr) 44px minmax(90px, 32%) 62px;
+  align-items: center; column-gap: 10px; padding: 0 16px;
+}
+.tower-head { font-size: 13px; color: var(--ink-2); padding-top: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
+.tower-head .num, .num { text-align: right; font-variant-numeric: tabular-nums; }
+.row { border-bottom: 1px solid var(--rule); }
+.row:last-child { border-bottom: 0; }
+.row-main { min-height: 52px; width: 100%; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: default; }
+.row-main.expandable { cursor: pointer; }
+.row-main.expandable:hover { background: var(--bar-track); }
+.pos { font: 600 20px "Barlow Condensed", sans-serif; text-align: right; color: var(--ink-2); }
+.stripe { width: 5px; height: 30px; border-radius: 2px; }
+.code { font: 700 22px "Barlow Condensed", sans-serif; letter-spacing: .03em; }
+.who { min-width: 0; line-height: 1.2; }
+.who .n { display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.who .t { display: block; font-size: 13px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gridpos { font: 500 17px "Barlow Condensed", sans-serif; color: var(--ink-2); }
+.track { display: block; height: 12px; background: var(--bar-track); border-radius: 0 4px 4px 0; position: relative; }
+.fill { height: 100%; background: var(--bar); border-radius: 0 4px 4px 0; min-width: 2px; transition: width .45s cubic-bezier(.2,.8,.2,1); }
+.pct { font: 600 20px "Barlow Condensed", sans-serif; }
+.finish {
+  display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 4px; font: 600 13px "Barlow", sans-serif;
+  color: var(--ink-2); border: 1px solid var(--rule); vertical-align: 2px;
+}
+.finish.won { color: var(--panel); background: var(--ink); border-color: var(--ink); }
+.factors { display: none; padding: 2px 16px 14px 129px; font-size: 14px; color: var(--ink-2); }
+.row.open .factors { display: block; }
+.factors ul { margin: 6px 0 0; padding: 0; list-style: none; }
+.factors li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; max-width: 460px; }
+.factors .up { color: var(--good); font-weight: 600; }
+.factors .down { color: var(--kerb); font-weight: 600; }
+.edit-btns { display: none; gap: 4px; }
+.editing .edit-btns { display: inline-flex; }
+.editing .pos-label { display: none; }
+.edit-btns button {
+  width: 28px; height: 28px; border: 1px solid var(--rule); border-radius: 4px; background: var(--panel);
+  color: var(--ink); cursor: pointer; font-size: 13px; line-height: 1;
+}
+@media (max-width: 620px) {
+  .tower-head, .row-main { grid-template-columns: 26px 4px 48px minmax(0,1fr) 54px; column-gap: 8px; padding: 0 12px; }
+  .col-grid, .col-bar { display: none; }
+  .factors { padding-left: 98px; }
+  .editing .col-bar { display: block; }
+  .editing .pct { display: none; }
+}
+
+/* ---- side panel ---- */
+aside { display: grid; gap: 18px; }
+.card { background: var(--panel); border-radius: var(--radius-panel); padding: 18px 20px; }
+.card h3 { margin: 0 0 8px; font: 600 22px/1.1 "Barlow Condensed", sans-serif; }
+.card p { margin: 0 0 10px; color: var(--ink-2); font-size: 15px; }
+.card p:last-child { margin-bottom: 0; }
+.stat { display: flex; align-items: baseline; gap: 10px; padding: 8px 0; border-top: 1px solid var(--rule); }
+.stat b { font: 700 30px/1 "Barlow Condensed", sans-serif; min-width: 66px; }
+.stat span { font-size: 15px; color: var(--ink-2); }
+.btn {
+  font: 600 15px "Barlow", sans-serif; padding: 10px 14px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--ink); background: var(--ink); color: var(--panel);
+}
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.source { font-size: 13px; color: var(--ink-2); margin: 10px 2px 0; }
+
+/* ---- track record ---- */
+section.record { padding: 56px 0 24px; }
+section.record > h2 { font: 700 40px/1 "Barlow Condensed", sans-serif; margin: 0 0 8px; }
+section.record > p { color: var(--ink-2); max-width: 70ch; margin: 0 0 22px; }
+.charts { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; }
+@media (max-width: 900px) { .charts { grid-template-columns: 1fr; } }
+.chart-card { background: var(--panel); border-radius: var(--radius-panel); padding: 18px 18px 14px; position: relative; }
+.chart-card h3 { margin: 0 0 2px; font: 600 22px "Barlow Condensed", sans-serif; }
+.chart-card .note { margin: 0 0 10px; font-size: 14px; color: var(--ink-2); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; margin-bottom: 6px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 16px; height: 0; border-top: 2px solid; display: inline-block; }
+.legend i.dash { border-top-style: dashed; }
+svg text { font-family: "Barlow", sans-serif; fill: var(--ink-2); font-size: 12px; }
+.gridline { stroke: var(--rule); stroke-width: 1; }
+.tip {
+  position: absolute; pointer-events: none; background: var(--ink); color: var(--panel); font-size: 13px;
+  padding: 7px 9px; border-radius: 6px; opacity: 0; transition: opacity .12s; white-space: nowrap; z-index: 2;
+}
+.tip.show { opacity: 1; }
+.table-toggle { background: none; border: 0; padding: 0; color: var(--ink-2); text-decoration: underline; cursor: pointer; font: inherit; font-size: 14px; margin-top: 6px; }
+table.data { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+table.data th, table.data td { text-align: right; padding: 5px 6px; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+table.data th:first-child, table.data td:first-child { text-align: left; }
+.imp { display: grid; grid-template-columns: minmax(0, 1fr) 40%; gap: 6px 12px; align-items: center; font-size: 14px; }
+.imp .track { height: 8px; }
+.results-table { background: var(--panel); border-radius: var(--radius-panel); padding: 8px 18px 14px; margin-top: 20px; overflow-x: auto; }
+footer.wrap { padding-top: 30px; padding-bottom: 40px; color: var(--ink-2); font-size: 13px; }
+.empty { padding: 30px 20px; color: var(--ink-2); }
+@media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="brand">
+    <h1>PitWall</h1>
+    <p>Formula 1 win probabilities, tested on races the model never saw.</p>
+  </div>
+</header>
+<div class="kerb" aria-hidden="true"></div>
+
+<main class="wrap">
+  <div class="controls">
+    <div class="field">
+      <label for="race">Race</label>
+      <select id="race"></select>
+    </div>
+    <div class="field">
+      <span id="mode-label" style="display:block;font-size:13px;color:var(--ink-2);margin-bottom:4px">Prediction made</span>
+      <div class="seg" role="group" aria-labelledby="mode-label">
+        <button type="button" data-mode="pre">Before qualifying</button>
+        <button type="button" data-mode="post">After qualifying</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="race-head">
+    <h2 id="race-name">Loading</h2>
+    <p class="sub" id="race-sub"></p>
+    <div class="verdict" id="verdict" aria-live="polite"></div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="tower" id="tower">
+        <div class="tower-head" aria-hidden="true">
+          <span class="num">#</span><span></span><span>Driver</span><span></span>
+          <span class="num col-grid">Grid</span><span class="col-bar">Win probability</span><span class="num">Win %</span>
+        </div>
+        <div id="rows"><div class="empty">Loading predictions…</div></div>
+      </div>
+      <p class="source" id="source"></p>
+    </div>
+
+    <aside>
+      <div class="card" id="whatif-card">
+        <h3>Set your own grid</h3>
+        <p>Reorder the drivers as you think they'll qualify and see how the odds move.</p>
+        <div class="btn-row" id="whatif-btns">
+          <button class="btn" id="whatif-start" type="button">Edit the grid</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>How often it's right</h3>
+        <p id="record-intro">Across every race since 2020, predicted by a model trained only on earlier seasons:</p>
+        <div id="stats"></div>
+      </div>
+      <div class="card">
+        <h3>How it works</h3>
+        <p>Each driver gets a score from about 30 pre-race signals: recent form, car pace from the team's qualifying, championship position, past results at the track, and, once qualifying is done, the grid.</p>
+        <p>A gradient-boosting model and a logistic regression score every driver. Their blend is scaled so the field adds up to 100%.</p>
+        <p>Click a driver on an upcoming race to see what moved their odds most.</p>
+      </div>
+    </aside>
+  </div>
+
+  <section class="record" aria-labelledby="record-title">
+    <h2 id="record-title">Track record</h2>
+    <p>Every number here comes from a walk-forward test: for each season the model was retrained using only earlier seasons, then asked to call every race. Settings were chosen on 2014–2019; 2020 onward was held out until the end.</p>
+    <div class="charts">
+      <div class="chart-card">
+        <h3>Races where the favourite won</h3>
+        <p class="note">Share of races in which the top-ranked driver won, per season.</p>
+        <div class="legend" id="acc-legend"></div>
+        <div id="acc-chart"></div>
+        <div class="tip" id="acc-tip"></div>
+        <button class="table-toggle" type="button" data-target="acc-table">Show as table</button>
+        <div id="acc-table" hidden></div>
+      </div>
+      <div class="chart-card">
+        <h3>Are the percentages honest?</h3>
+        <p class="note">When the model says 40%, does that driver win about 40% of the time? Dots near the line mean yes.</p>
+        <div id="cal-chart"></div>
+        <div class="tip" id="cal-tip"></div>
+        <button class="table-toggle" type="button" data-target="cal-table">Show as table</button>
+        <div id="cal-table" hidden></div>
+      </div>
+    </div>
+    <div class="charts" style="margin-top:20px">
+      <div class="results-table">
+        <h3 style="font:600 22px 'Barlow Condensed',sans-serif;margin:10px 0 0">Compared with simple rules</h3>
+        <div id="compare"></div>
+      </div>
+      <div class="chart-card">
+        <h3>What the model leans on</h3>
+        <p class="note">How much worse predictions get when each signal is scrambled (2025–26 races).</p>
+        <div class="imp" id="importance"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p id="footer-data"></p>
+  <p>Data: Ergast/Jolpica F1 database (CC0) via TracingInsights. PitWall is an independent project and is not associated with Formula 1 or the FIA. F1 and related marks belong to Formula One Licensing B.V.</p>
+  <p><a href="/docs">API documentation</a></p>
+</footer>
+
+<script>
+const TEAM_COLOURS = {
+  "Mercedes": "#00A19C", "Ferrari": "#DC0000", "Red Bull": "#1E41FF", "McLaren": "#FF8000",
+  "Aston Martin": "#00594F", "Alpine F1 Team": "#0090FF", "Williams": "#005AFF",
+  "RB F1 Team": "#6692FF", "Haas F1 Team": "#B6BABD", "Audi": "#BB0A30", "Cadillac": "#A8A9AD",
+  "Sauber": "#52E252", "AlphaTauri": "#2B4562", "Alfa Romeo": "#900000", "Racing Point": "#F596C8",
+  "Renault": "#FFF500", "Toro Rosso": "#469BFF", "Force India": "#F596C8"
+};
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct = (p) => p >= 0.995 ? ">99%" : p < 0.005 ? "<1%" : Math.round(p * 100) + "%";
+
+let races = [], current = null, state = { raceId: null, mode: "pre", editing: false, order: [] };
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  if (!r.ok) {
+    const body = await r.json().catch(() => ({}));
+    throw new Error(body.detail || `Request failed (${r.status})`);
+  }
+  return r.json();
+}
+
+function fmtDate(d) {
+  return new Date(d + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+}
+
+async function init() {
+  races = await api("/api/races");
+  const sel = $("#race");
+  const bySeason = {};
+  races.forEach(r => (bySeason[r.year] ??= []).push(r));
+  Object.keys(bySeason).sort((a, b) => b - a).forEach(y => {
+    const g = document.createElement("optgroup");
+    g.label = y;
+    bySeason[y].forEach(r => {
+      const o = document.createElement("option");
+      o.value = r.raceId;
+      o.textContent = `${r.name}${r.completed ? "" : " (upcoming)"}`;
+      g.appendChild(o);
+    });
+    sel.appendChild(g);
+  });
+  sel.addEventListener("change", () => { state.raceId = +sel.value; state.editing = false; load("auto"); });
+  document.querySelectorAll(".seg button").forEach(b =>
+    b.addEventListener("click", () => { state.editing = false; load(b.dataset.mode); }));
+  $("#whatif-start").addEventListener("click", startEdit);
+  document.querySelectorAll(".table-toggle").forEach(b => b.addEventListener("click", () => {
+    const t = document.getElementById(b.dataset.target);
+    t.hidden = !t.hidden;
+    b.textContent = t.hidden ? "Show as table" : "Hide table";
+  }));
+  state.raceId = races[0].raceId;
+  sel.value = state.raceId;
+  load("auto");
+  loadRecord();
+}
+
+async function load(mode) {
+  try {
+    current = await api(`/api/predict/${state.raceId}?mode=${mode}`);
+    state.mode = current.mode;
+    render();
+  } catch (e) {
+    $("#rows").innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+  }
+}
+
+function render() {
+  const r = current.race;
+  $("#race-name").textContent = r.name;
+  $("#race-sub").textContent = `${r.circuit}, ${r.country}. ${fmtDate(r.date)}${r.completed ? "" : " (upcoming)"}`;
+  const hasGrid = current.entries.every(e => e.grid != null);
+  document.querySelectorAll(".seg button").forEach(b => {
+    b.setAttribute("aria-pressed", String(b.dataset.mode === current.mode && !state.editing));
+    b.disabled = b.dataset.mode === "post" && !hasGrid;
+    b.title = b.disabled ? "Qualifying hasn't happened yet" : "";
+  });
+  const v = $("#verdict");
+  if (current.actual_winner) {
+    const fav = current.entries[0];
+    v.innerHTML = current.favourite_won
+      ? `<span class="hit">The favourite won.</span> ${esc(current.actual_winner)} had ${pct(fav.win_probability)}.`
+      : `Won by ${esc(current.actual_winner)}, ranked ${ordinal(current.winner_rank)} by the model.`;
+  } else if (current.mode === "pre") {
+    v.textContent = "Qualifying hasn't happened yet, so this uses form, car pace and standings only.";
+  } else { v.textContent = ""; }
+  $("#source").textContent = current.source;
+  $("#whatif-card").hidden = r.completed;
+  renderRows();
+}
+
+function ordinal(n) { const s = ["th","st","nd","rd"], v = n % 100; return n + (s[(v-20)%10] || s[v] || s[0]); }
+
+function renderRows() {
+  const entries = state.editing ? state.order.map(id => current.entries.find(e => e.driverId === id)) : current.entries;
+  const max = Math.max(...current.entries.map(e => e.win_probability), 0.01);
+  $("#tower").classList.toggle("editing", state.editing);
+  $("#rows").innerHTML = entries.map((e, i) => {
+    const colour = TEAM_COLOURS[e.team] || "#8A939C";
+    const expandable = !state.editing && e.factors && e.factors.length;
+    const finish = e.finish != null ? `<span class="finish ${e.finish === 1 ? "won" : ""}">${e.finish === 1 ? "Won" : "P" + e.finish}</span>` : "";
+    const gridShown = state.editing ? i + 1 : (e.grid ?? "–");
+    const w = state.editing ? 0 : (e.win_probability / max) * 100;
+    return `<div class="row" data-id="${e.driverId}">
+      <${expandable ? "button" : "div"} class="row-main ${expandable ? "expandable" : ""}" ${expandable ? `type="button" aria-expanded="false" aria-label="${esc(e.name)}, ${esc(e.team)}, ${pct(e.win_probability)} to win. Show what moved the odds"` : ""}>
+        <span class="pos"><span class="pos-label">${i + 1}</span></span>
+        <span class="stripe" style="background:${colour}"></span>
+        <span class="code">${esc(e.code)}</span>
+        <span class="who"><span class="n">${esc(e.name)}${finish}</span><span class="t">${esc(e.team)}</span></span>
+        <span class="num gridpos col-grid">${gridShown}</span>
+        <span class="col-bar">${state.editing ? `<span class="edit-btns">
+            <span role="button" tabindex="0" class="mv" data-dir="-1" aria-label="Move ${esc(e.code)} up">▲</span>
+            <span role="button" tabindex="0" class="mv" data-dir="1" aria-label="Move ${esc(e.code)} down">▼</span></span>`
+          : `<span class="track"><span class="fill" style="width:${w}%;display:block"></span></span>`}</span>
+        <span class="num pct">${state.editing ? "" : pct(e.win_probability)}</span>
+      </${expandable ? "button" : "div"}>
+      ${expandable ? `<div class="factors"><span>What moved ${esc(e.code)}'s chances most, against the rest of the field:</span><ul>${
+        e.factors.map(f => `<li><span>${esc(f.label)}</span><span class="${f.impact > 0 ? "up" : "down"}">${f.impact > 0 ? "+" : "−"}${Math.abs(f.impact * 100).toFixed(1)} pts</span></li>`).join("")
+      }</ul></div>` : ""}
+    </div>`;
+  }).join("");
+
+  document.querySelectorAll(".row-main.expandable").forEach(b => b.addEventListener("click", () => {
+    const row = b.closest(".row"); row.classList.toggle("open");
+    b.setAttribute("aria-expanded", row.classList.contains("open"));
+  }));
+  document.querySelectorAll(".mv").forEach(m => {
+    const go = (ev) => { ev.stopPropagation(); move(+m.closest(".row").dataset.id, +m.dataset.dir); };
+    m.addEventListener("click", go);
+    m.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(ev); } });
+    m.style.cssText = "display:inline-grid;place-items:center;width:30px;height:28px;border:1px solid var(--rule);border-radius:4px;cursor:pointer;font-size:12px";
+  });
+}
+
+function startEdit() {
+  state.editing = true;
+  const withGrid = current.entries.every(e => e.grid != null);
+  state.order = [...current.entries].sort((a, b) => withGrid ? a.grid - b.grid : b.win_probability - a.win_probability).map(e => e.driverId);
+  $("#whatif-btns").innerHTML = `<button class="btn" id="wi-run" type="button">Predict this grid</button>
+    <button class="btn ghost" id="wi-cancel" type="button">Cancel</button>`;
+  $("#wi-run").addEventListener("click", runWhatIf);
+  $("#wi-cancel").addEventListener("click", stopEdit);
+  render();
+}
+function stopEdit() {
+  state.editing = false;
+  $("#whatif-btns").innerHTML = `<button class="btn" id="whatif-start" type="button">Edit the grid</button>`;
+  $("#whatif-start").addEventListener("click", startEdit);
+  render();
+}
+function move(id, dir) {
+  const i = state.order.indexOf(id), j = i + dir;
+  if (j < 0 || j >= state.order.length) return;
+  [state.order[i], state.order[j]] = [state.order[j], state.order[i]];
+  renderRows();
+  const btn = document.querySelector(`.row[data-id="${id}"] .mv[data-dir="${dir}"]`);
+  if (btn) btn.focus();
+}
+async function runWhatIf() {
+  try {
+    current = await api(`/api/predict/${state.raceId}/what-if`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ grid_order: state.order })
+    });
+    state.editing = false;
+    $("#whatif-btns").innerHTML = `<button class="btn" id="whatif-start" type="button">Edit the grid again</button>
+      <button class="btn ghost" id="wi-reset" type="button">Back to the model's view</button>`;
+    $("#whatif-start").addEventListener("click", startEdit);
+    $("#wi-reset").addEventListener("click", () => { $("#whatif-btns").innerHTML = `<button class="btn" id="whatif-start" type="button">Edit the grid</button>`; $("#whatif-start").addEventListener("click", startEdit); load("auto"); });
+    render();
+    $("#verdict").textContent = "Your grid, scored by the after-qualifying model.";
+  } catch (e) { alert(e.message); }
+}
+
+/* ---------------- track record ---------------- */
+const SERIES = [
+  { key: "PitWall ensemble (after qualifying)", label: "PitWall, after qualifying", colour: "var(--s-post)" },
+  { key: "PitWall ensemble (before qualifying)", label: "PitWall, before qualifying", colour: "var(--s-pre)" },
+  { key: "Baseline: pole sitter wins", label: "Rule: pole sitter wins", colour: "var(--s-pole)", dash: true },
+];
+
+async function loadRecord() {
+  const m = await api("/api/model-card");
+  const o = m.overall;
+  const post = o["PitWall ensemble (after qualifying)"], pre = o["PitWall ensemble (before qualifying)"],
+        pole = o["Baseline: pole sitter wins"];
+  $("#record-intro").textContent = `Across all ${post.races} races from ${m.test_seasons[0]} to ${m.test_seasons.at(-1)}, each predicted by a model trained only on earlier seasons:`;
+  $("#stats").innerHTML = [
+    [post.top1_acc, `of races won by its favourite after qualifying. Always picking the pole sitter: ${pct(pole.top1_acc)}.`],
+    [post.top3_acc, `of winners were in its top three. Pole sitter's top three on the grid: ${pct(pole.top3_acc)}.`],
+    [pre.top1_acc, "picked correctly before qualifying, with no grid information."],
+  ].map(([v, t]) => `<div class="stat"><b>${pct(v)}</b><span>${t}</span></div>`).join("");
+  $("#footer-data").textContent = `Data through the ${m.data_through}. Live model trained through the ${m.trained_through}.`;
+
+  drawAccuracy(m);
+  drawCalibration(m.calibration);
+  drawCompare(o);
+  const maxImp = Math.max(...m.importance.map(i => i.importance));
+  $("#importance").innerHTML = m.importance.slice(0, 8).map(i =>
+    `<span>${esc(i.label)}</span><span class="track" title="${i.importance.toFixed(3)}"><span class="fill" style="display:block;width:${Math.max(1, i.importance / maxImp * 100)}%"></span></span>`).join("");
+}
+
+function drawAccuracy(m) {
+  const seasons = m.test_seasons, W = 560, H = 260, L = 40, R = 16, T = 14, B = 30;
+  const x = i => L + (i * (W - L - R)) / (seasons.length - 1);
+  const y = v => T + (1 - v) * (H - T - B);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Line chart of the share of races won by the favourite per season">`;
+  [0, .25, .5, .75, 1].forEach(v => s += `<line class="gridline" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v*100}%</text>`);
+  seasons.forEach((yr, i) => s += `<text x="${x(i)}" y="${H-8}" text-anchor="middle">${yr}</text>`);
+  SERIES.forEach(se => {
+    const pts = seasons.map((yr, i) => [x(i), y(m.by_season[se.key][yr].top1_acc)]);
+    s += `<polyline fill="none" stroke="${se.colour}" stroke-width="2" ${se.dash ? 'stroke-dasharray="5 4"' : ""} points="${pts.map(p => p.join(",")).join(" ")}"/>`;
+    pts.forEach(p => s += `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${se.colour}" stroke="var(--panel)" stroke-width="2"/>`);
+  });
+  s += `<line id="acc-cross" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="var(--ink-2)" stroke-width="1" opacity="0"/>`;
+  seasons.forEach((yr, i) => s += `<rect class="hit" data-i="${i}" x="${x(i) - (W-L-R)/(seasons.length-1)/2}" y="${T}" width="${(W-L-R)/(seasons.length-1)}" height="${H-T-B}" fill="transparent"/>`);
+  s += `</svg>`;
+  $("#acc-chart").innerHTML = s;
+  $("#acc-legend").innerHTML = SERIES.map(se => `<span><i class="${se.dash ? "dash" : ""}" style="border-color:${se.colour}"></i>${se.label}</span>`).join("");
+
+  const tip = $("#acc-tip"), cross = document.getElementById("acc-cross"), card = tip.parentElement;
+  document.querySelectorAll("#acc-chart .hit").forEach(h => {
+    h.addEventListener("mousemove", ev => {
+      const i = +h.dataset.i, yr = seasons[i];
+      cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("opacity", ".5");
+      tip.innerHTML = `<b>${yr}</b> (${m.by_season[SERIES[0].key][yr].races} races)<br>` +
+        SERIES.map(se => `${se.label}: ${pct(m.by_season[se.key][yr].top1_acc)}`).join("<br>");
+      const rect = card.getBoundingClientRect();
+      tip.style.left = Math.min(ev.clientX - rect.left + 12, rect.width - 230) + "px";
+      tip.style.top = (ev.clientY - rect.top - 10) + "px";
+      tip.classList.add("show");
+    });
+    h.addEventListener("mouseleave", () => { tip.classList.remove("show"); cross.setAttribute("opacity", "0"); });
+  });
+  $("#acc-table").innerHTML = `<table class="data"><tr><th>Season</th>${SERIES.map(se => `<th>${se.label}</th>`).join("")}</tr>${
+    seasons.map(yr => `<tr><td>${yr}</td>${SERIES.map(se => `<td>${pct(m.by_season[se.key][yr].top1_acc)}</td>`).join("")}</tr>`).join("")}</table>`;
+}
+
+function drawCalibration(cal) {
+  const W = 360, H = 260, L = 40, R = 14, T = 14, B = 34, max = 1;
+  const x = v => L + v / max * (W - L - R), y = v => T + (1 - v / max) * (H - T - B);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Predicted win probability against actual win rate">`;
+  [0, .25, .5, .75, 1].forEach(v => {
+    s += `<line class="gridline" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v*100}%</text>`;
+    s += `<text x="${x(v)}" y="${H-18}" text-anchor="middle">${v*100}%</text>`;
+  });
+  s += `<text x="${(L+W-R)/2}" y="${H-3}" text-anchor="middle">Predicted chance</text>`;
+  s += `<line x1="${x(0)}" y1="${y(0)}" x2="${x(1)}" y2="${y(1)}" stroke="var(--ink-2)" stroke-dasharray="4 4" stroke-width="1"/>`;
+  cal.forEach((c, i) => s += `<circle class="cdot" data-i="${i}" cx="${x(c.predicted)}" cy="${y(c.actual)}" r="${Math.min(11, 4 + Math.sqrt(c.n) / 4)}" fill="var(--s-post)" stroke="var(--panel)" stroke-width="2"/>`);
+  s += `</svg>`;
+  $("#cal-chart").innerHTML = s;
+  const tip = $("#cal-tip"), card = tip.parentElement;
+  document.querySelectorAll("#cal-chart .cdot").forEach(d => {
+    d.addEventListener("mousemove", ev => {
+      const c = cal[+d.dataset.i], rect = card.getBoundingClientRect();
+      tip.innerHTML = `Predicted ${pct(c.predicted)} on average<br>Actually won ${pct(c.actual)}<br>${c.n} driver-races`;
+      tip.style.left = Math.min(ev.clientX - rect.left + 12, rect.width - 190) + "px";
+      tip.style.top = (ev.clientY - rect.top - 10) + "px";
+      tip.classList.add("show");
+    });
+    d.addEventListener("mouseleave", () => tip.classList.remove("show"));
+  });
+  $("#cal-table").innerHTML = `<table class="data"><tr><th>Predicted</th><th>Actual</th><th>Driver-races</th></tr>${
+    cal.map(c => `<tr><td>${pct(c.predicted)}</td><td>${pct(c.actual)}</td><td>${c.n}</td></tr>`).join("")}</table>`;
+}
+
+function drawCompare(o) {
+  const rows = Object.entries(o);
+  $("#compare").innerHTML = `<table class="data"><tr><th>Method</th><th>Favourite won</th><th>Winner in top 3</th><th>Log loss</th></tr>${
+    rows.map(([k, v]) => `<tr><td>${esc(k.replace("PitWall ensemble", "PitWall"))}</td><td>${pct(v.top1_acc)}</td><td>${pct(v.top3_acc)}</td><td>${v.log_loss.toFixed(2)}</td></tr>`).join("")
+  }</table><p class="source">Log loss: lower is better. It punishes confident wrong calls, which is why rules that give one driver 100% score badly.</p>`;
+}
+
+init();
+</script>
+</body>
+</html>

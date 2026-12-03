@@ -1,0 +1,44 @@
+# Every Monday (after race weekends): pull the latest results, retrain, run the
+# tests, commit the new artifacts and redeploy the Hugging Face Space.
+#
+# Needs two repository settings (Settings > Secrets and variables > Actions):
+#   secret   HF_TOKEN  - a Hugging Face token with write access
+#   variable HF_SPACE  - your Space id, e.g. yashmalhotra95/pitwall
+name: Weekly retrain
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  retrain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: python scripts/refresh_data.py
+      - run: python -m f1pred.train
+      - run: pytest -q
+      - name: Commit new data and artifacts
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add data artifacts
+          git diff --cached --quiet || git commit -m "Weekly data refresh and retrain"
+          git push
+      - name: Deploy to Hugging Face Space
+        if: ${{ vars.HF_SPACE != '' }}
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          git push --force "https://user:${HF_TOKEN}@huggingface.co/spaces/${{ vars.HF_SPACE }}" HEAD:main

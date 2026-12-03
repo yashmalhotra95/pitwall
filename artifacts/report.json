@@ -1,0 +1,718 @@
+{
+  "validation_seasons": [
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019
+  ],
+  "test_seasons": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "ensemble_weight_gb": {
+    "pre": 0.0,
+    "post": 0.4
+  },
+  "weight_sweep": {
+    "pre": {
+      "0.0": 1.5287,
+      "0.2": 1.5362,
+      "0.4": 1.5508,
+      "0.5": 1.5607,
+      "0.6": 1.5723,
+      "0.8": 1.6005,
+      "1.0": 1.6351
+    },
+    "post": {
+      "0.0": 1.2844,
+      "0.2": 1.2736,
+      "0.4": 1.2698,
+      "0.5": 1.2703,
+      "0.6": 1.2725,
+      "0.8": 1.2813,
+      "1.0": 1.2959
+    }
+  },
+  "overall": {
+    "PitWall ensemble (after qualifying)": {
+      "races": 153,
+      "top1_acc": 0.6144,
+      "top3_acc": 0.902,
+      "log_loss": 1.2453,
+      "brier": 0.5705
+    },
+    "Gradient boosting only (after qualifying)": {
+      "races": 153,
+      "top1_acc": 0.6078,
+      "top3_acc": 0.9216,
+      "log_loss": 1.2465,
+      "brier": 0.5828
+    },
+    "Logistic regression only (after qualifying)": {
+      "races": 153,
+      "top1_acc": 0.5752,
+      "top3_acc": 0.8758,
+      "log_loss": 1.2863,
+      "brier": 0.5732
+    },
+    "PitWall ensemble (before qualifying)": {
+      "races": 153,
+      "top1_acc": 0.4641,
+      "top3_acc": 0.8105,
+      "log_loss": 1.5542,
+      "brier": 0.6846
+    },
+    "Baseline: pole sitter wins": {
+      "races": 153,
+      "top1_acc": 0.5686,
+      "top3_acc": 0.6471,
+      "log_loss": 5.8889,
+      "brier": 0.8559
+    },
+    "Baseline: historical win rate by grid slot": {
+      "races": 153,
+      "top1_acc": 0.5686,
+      "top3_acc": 0.8497,
+      "log_loss": 1.4909,
+      "brier": 0.632
+    },
+    "Baseline: championship leader wins": {
+      "races": 153,
+      "top1_acc": 0.451,
+      "top3_acc": 0.5229,
+      "log_loss": 7.1809,
+      "brier": 1.0631
+    },
+    "Baseline: best recent form wins": {
+      "races": 153,
+      "top1_acc": 0.4052,
+      "top3_acc": 0.4641,
+      "log_loss": 8.1358,
+      "brier": 1.183
+    }
+  },
+  "by_season": {
+    "PitWall ensemble (after qualifying)": {
+      "2020": {
+        "races": 17,
+        "top1_acc": 0.5882,
+        "top3_acc": 0.8824,
+        "log_loss": 1.4084,
+        "brier": 0.5877
+      },
+      "2021": {
+        "races": 22,
+        "top1_acc": 0.5909,
+        "top3_acc": 0.8636,
+        "log_loss": 1.4992,
+        "brier": 0.6453
+      },
+      "2022": {
+        "races": 22,
+        "top1_acc": 0.3636,
+        "top3_acc": 0.8636,
+        "log_loss": 1.3255,
+        "brier": 0.6976
+      },
+      "2023": {
+        "races": 22,
+        "top1_acc": 0.9091,
+        "top3_acc": 1.0,
+        "log_loss": 0.6095,
+        "brier": 0.266
+      },
+      "2024": {
+        "races": 24,
+        "top1_acc": 0.4583,
+        "top3_acc": 0.7917,
+        "log_loss": 1.8229,
+        "brier": 0.7524
+      },
+      "2025": {
+        "races": 24,
+        "top1_acc": 0.7083,
+        "top3_acc": 1.0,
+        "log_loss": 1.0397,
+        "brier": 0.5405
+      },
+      "2026": {
+        "races": 22,
+        "top1_acc": 0.6818,
+        "top3_acc": 0.9091,
+        "log_loss": 1.0149,
+        "brier": 0.4938
+      }
+    },
+    "Gradient boosting only (after qualifying)": {
+      "2020": {
+        "races": 17,
+        "top1_acc": 0.5882,
+        "top3_acc": 0.8824,
+        "log_loss": 1.4451,
+        "brier": 0.5992
+      },
+      "2021": {
+        "races": 22,
+        "top1_acc": 0.5,
+        "top3_acc": 0.8636,
+        "log_loss": 1.577,
+        "brier": 0.6764
+      },
+      "2022": {
+        "races": 22,
+        "top1_acc": 0.3182,
+        "top3_acc": 0.9545,
+        "log_loss": 1.3521,
+        "brier": 0.736
+      },
+      "2023": {
+        "races": 22,
+        "top1_acc": 0.9091,
+        "top3_acc": 1.0,
+        "log_loss": 0.7071,
+        "brier": 0.3257
+      },
+      "2024": {
+        "races": 24,
+        "top1_acc": 0.5417,
+        "top3_acc": 0.8333,
+        "log_loss": 1.5964,
+        "brier": 0.7206
+      },
+      "2025": {
+        "races": 24,
+        "top1_acc": 0.7083,
+        "top3_acc": 1.0,
+        "log_loss": 1.0516,
+        "brier": 0.5223
+      },
+      "2026": {
+        "races": 22,
+        "top1_acc": 0.6818,
+        "top3_acc": 0.9091,
+        "log_loss": 1.0274,
+        "brier": 0.4961
+      }
+    },
+    "Logistic regression only (after qualifying)": {
+      "2020": {
+        "races": 17,
+        "top1_acc": 0.5882,
+        "top3_acc": 0.8824,
+        "log_loss": 1.422,
+        "brier": 0.597
+      },
+      "2021": {
+        "races": 22,
+        "top1_acc": 0.5909,
+        "top3_acc": 0.8636,
+        "log_loss": 1.48,
+        "brier": 0.6307
+      },
+      "2022": {
+        "races": 22,
+        "top1_acc": 0.3636,
+        "top3_acc": 0.8636,
+        "log_loss": 1.3535,
+        "brier": 0.6732
+      },
+      "2023": {
+        "races": 22,
+        "top1_acc": 0.8636,
+        "top3_acc": 1.0,
+        "log_loss": 0.5839,
+        "brier": 0.2489
+      },
+      "2024": {
+        "races": 24,
+        "top1_acc": 0.4167,
+        "top3_acc": 0.6667,
+        "log_loss": 2.0164,
+        "brier": 0.7718
+      },
+      "2025": {
+        "races": 24,
+        "top1_acc": 0.5833,
+        "top3_acc": 1.0,
+        "log_loss": 1.0782,
+        "brier": 0.5723
+      },
+      "2026": {
+        "races": 22,
+        "top1_acc": 0.6364,
+        "top3_acc": 0.8636,
+        "log_loss": 1.0533,
+        "brier": 0.5061
+      }
+    },
+    "PitWall ensemble (before qualifying)": {
+      "2020": {
+        "races": 17,
+        "top1_acc": 0.5882,
+        "top3_acc": 0.8824,
+        "log_loss": 1.4981,
+        "brier": 0.6275
+      },
+      "2021": {
+        "races": 22,
+        "top1_acc": 0.4091,
+        "top3_acc": 0.8636,
+        "log_loss": 1.6807,
+        "brier": 0.7166
+      },
+      "2022": {
+        "races": 22,
+        "top1_acc": 0.5909,
+        "top3_acc": 0.8182,
+        "log_loss": 1.4176,
+        "brier": 0.6437
+      },
+      "2023": {
+        "races": 22,
+        "top1_acc": 0.8636,
+        "top3_acc": 0.9545,
+        "log_loss": 0.7257,
+        "brier": 0.3051
+      },
+      "2024": {
+        "races": 24,
+        "top1_acc": 0.2917,
+        "top3_acc": 0.5833,
+        "log_loss": 2.0047,
+        "brier": 0.8359
+      },
+      "2025": {
+        "races": 24,
+        "top1_acc": 0.2917,
+        "top3_acc": 0.8333,
+        "log_loss": 1.6547,
+        "brier": 0.8067
+      },
+      "2026": {
+        "races": 22,
+        "top1_acc": 0.2727,
+        "top3_acc": 0.7727,
+        "log_loss": 1.835,
+        "brier": 0.8189
+      }
+    },
+    "Baseline: pole sitter wins": {
+      "2020": {
+        "races": 17,
+        "top1_acc": 0.5882,
+        "top3_acc": 0.8235,
+        "log_loss": 5.6887,
+        "brier": 0.8235
+      },
+      "2021": {
+        "races": 22,
+        "top1_acc": 0.5,
+        "top3_acc": 0.7273,
+        "log_loss": 6.9078,
+        "brier": 1.0
+      },
+      "2022": {
+        "races": 22,
+        "top1_acc": 0.4545,
+        "top3_acc": 0.4545,
+        "log_loss": 7.5357,
+        "brier": 1.0909
+      },
+      "2023": {
+        "races": 22,
+        "top1_acc": 0.6364,
+        "top3_acc": 0.6364,
+        "log_loss": 5.0238,
+        "brier": 0.7273
+      },
+      "2024": {
+        "races": 24,
+        "top1_acc": 0.4583,
+        "top3_acc": 0.5417,
+        "log_loss": 7.4834,
+        "brier": 1.0833
+      },
+      "2025": {
+        "races": 24,
+        "top1_acc": 0.6667,
+        "top3_acc": 0.6667,
+        "log_loss": 4.1543,
+        "brier": 0.6229
+      },
+      "2026": {
+        "races": 22,
+        "top1_acc": 0.6818,
+        "top3_acc": 0.7273,
+        "log_loss": 4.3958,
+        "brier": 0.6364
+      }
+    },
+    "Baseline: historical win rate by grid slot": {
+      "2020": {
+        "races": 17,
+        "top1_acc": 0.5882,
+        "top3_acc": 0.7647,
+        "log_loss": 1.6421,
+        "brier": 0.6583
+      },
+      "2021": {
+        "races": 22,
+        "top1_acc": 0.5,
+        "top3_acc": 0.8182,
+        "log_loss": 1.6471,
+        "brier": 0.6873
+      },
+      "2022": {
+        "races": 22,
+        "top1_acc": 0.4545,
+        "top3_acc": 0.8182,
+        "log_loss": 1.7244,
+        "brier": 0.723
+      },
+      "2023": {
+        "races": 22,
+        "top1_acc": 0.6364,
+        "top3_acc": 0.8636,
+        "log_loss": 1.5011,
+        "brier": 0.5937
+      },
+      "2024": {
+        "races": 24,
+        "top1_acc": 0.4583,
+        "top3_acc": 0.8333,
+        "log_loss": 1.5584,
+        "brier": 0.6948
+      },
+      "2025": {
+        "races": 24,
+        "top1_acc": 0.6667,
+        "top3_acc": 0.9167,
+        "log_loss": 1.1384,
+        "brier": 0.5428
+      },
+      "2026": {
+        "races": 22,
+        "top1_acc": 0.6818,
+        "top3_acc": 0.9091,
+        "log_loss": 1.2852,
+        "brier": 0.5327
+      }
+    },
+    "Baseline: championship leader wins": {
+      "2020": {
+        "races": 17,
+        "top1_acc": 0.5294,
+        "top3_acc": 0.7059,
+        "log_loss": 5.865,
+        "brier": 0.8794
+      },
+      "2021": {
+        "races": 22,
+        "top1_acc": 0.4091,
+        "top3_acc": 0.6364,
+        "log_loss": 8.2999,
+        "brier": 1.225
+      },
+      "2022": {
+        "races": 22,
+        "top1_acc": 0.5455,
+        "top3_acc": 0.5455,
+        "log_loss": 5.788,
+        "brier": 0.8614
+      },
+      "2023": {
+        "races": 22,
+        "top1_acc": 0.8182,
+        "top3_acc": 0.8182,
+        "log_loss": 2.0201,
+        "brier": 0.3159
+      },
+      "2024": {
+        "races": 24,
+        "top1_acc": 0.3333,
+        "top3_acc": 0.4167,
+        "log_loss": 8.7595,
+        "brier": 1.2896
+      },
+      "2025": {
+        "races": 24,
+        "top1_acc": 0.2083,
+        "top3_acc": 0.2083,
+        "log_loss": 10.4865,
+        "brier": 1.5396
+      },
+      "2026": {
+        "races": 22,
+        "top1_acc": 0.3636,
+        "top3_acc": 0.4091,
+        "log_loss": 8.3042,
+        "brier": 1.2252
+      }
+    },
+    "Baseline: best recent form wins": {
+      "2020": {
+        "races": 17,
+        "top1_acc": 0.6471,
+        "top3_acc": 0.7059,
+        "log_loss": 4.9168,
+        "brier": 0.7353
+      },
+      "2021": {
+        "races": 22,
+        "top1_acc": 0.2273,
+        "top3_acc": 0.4545,
+        "log_loss": 10.0792,
+        "brier": 1.4773
+      },
+      "2022": {
+        "races": 22,
+        "top1_acc": 0.5,
+        "top3_acc": 0.5,
+        "log_loss": 6.9078,
+        "brier": 1.0
+      },
+      "2023": {
+        "races": 22,
+        "top1_acc": 0.8636,
+        "top3_acc": 0.8636,
+        "log_loss": 1.8839,
+        "brier": 0.2727
+      },
+      "2024": {
+        "races": 24,
+        "top1_acc": 0.25,
+        "top3_acc": 0.3333,
+        "log_loss": 10.3616,
+        "brier": 1.5
+      },
+      "2025": {
+        "races": 24,
+        "top1_acc": 0.2917,
+        "top3_acc": 0.2917,
+        "log_loss": 9.786,
+        "brier": 1.4167
+      },
+      "2026": {
+        "races": 22,
+        "top1_acc": 0.1364,
+        "top3_acc": 0.1818,
+        "log_loss": 11.9316,
+        "brier": 1.7273
+      }
+    }
+  },
+  "calibration": [
+    {
+      "predicted": 0.0061,
+      "actual": 0.0042,
+      "n": 2591
+    },
+    {
+      "predicted": 0.0714,
+      "actual": 0.0682,
+      "n": 132
+    },
+    {
+      "predicted": 0.1376,
+      "actual": 0.1418,
+      "n": 134
+    },
+    {
+      "predicted": 0.2518,
+      "actual": 0.1852,
+      "n": 54
+    },
+    {
+      "predicted": 0.3432,
+      "actual": 0.3636,
+      "n": 55
+    },
+    {
+      "predicted": 0.4472,
+      "actual": 0.4634,
+      "n": 41
+    },
+    {
+      "predicted": 0.5456,
+      "actual": 0.6182,
+      "n": 55
+    },
+    {
+      "predicted": 0.6473,
+      "actual": 0.8421,
+      "n": 19
+    },
+    {
+      "predicted": 0.7526,
+      "actual": 0.8,
+      "n": 15
+    }
+  ],
+  "importance": [
+    {
+      "feature": "log_grid",
+      "label": "Grid position (log)",
+      "importance": 0.3882
+    },
+    {
+      "feature": "grid_score",
+      "label": "Grid position (scaled)",
+      "importance": 0.0946
+    },
+    {
+      "feature": "quali_gap_pct",
+      "label": "Qualifying gap to pole",
+      "importance": 0.0782
+    },
+    {
+      "feature": "grid",
+      "label": "Grid position",
+      "importance": 0.0577
+    },
+    {
+      "feature": "drv_form_10",
+      "label": "Driver form, last 10 races",
+      "importance": 0.0411
+    },
+    {
+      "feature": "drv_form_ewm_rel",
+      "label": "Weighted form vs best in field",
+      "importance": 0.0397
+    },
+    {
+      "feature": "pole",
+      "label": "Starts from pole",
+      "importance": 0.0229
+    },
+    {
+      "feature": "drv_form_ewm",
+      "label": "Driver form (recent races weighted)",
+      "importance": 0.0183
+    },
+    {
+      "feature": "con_form_5_rel",
+      "label": "Team form vs best team",
+      "importance": 0.0178
+    },
+    {
+      "feature": "drv_podium_rate_10",
+      "label": "Driver podium rate, last 10",
+      "importance": 0.0136
+    },
+    {
+      "feature": "drv_dnf_rate_10",
+      "label": "Driver DNF rate, last 10",
+      "importance": 0.0133
+    },
+    {
+      "feature": "champ_gap_share",
+      "label": "Points gap to leader",
+      "importance": 0.0123
+    },
+    {
+      "feature": "season_wins",
+      "label": "Wins this season",
+      "importance": 0.0068
+    },
+    {
+      "feature": "drv_win_rate_10",
+      "label": "Driver win rate, last 10",
+      "importance": 0.0064
+    },
+    {
+      "feature": "drv_form_5_rel",
+      "label": "Form vs best in field",
+      "importance": 0.0062
+    },
+    {
+      "feature": "beat_teammate_grid",
+      "label": "Out-qualified teammate",
+      "importance": 0.0034
+    },
+    {
+      "feature": "con_form_5",
+      "label": "Team form, last 5 races",
+      "importance": 0.0012
+    },
+    {
+      "feature": "track_form",
+      "label": "Past results at this track",
+      "importance": 0.0012
+    },
+    {
+      "feature": "con_win_rate_10",
+      "label": "Team win rate, last 10",
+      "importance": 0.001
+    },
+    {
+      "feature": "con_champ_pos_prev",
+      "label": "Team championship position",
+      "importance": 0.0008
+    },
+    {
+      "feature": "champ_pos_prev",
+      "label": "Championship position",
+      "importance": -0.0003
+    },
+    {
+      "feature": "track_visits",
+      "label": "Starts at this track",
+      "importance": -0.0004
+    },
+    {
+      "feature": "con_pace_3",
+      "label": "Car pace (team qualifying, last 3)",
+      "importance": -0.001
+    },
+    {
+      "feature": "drv_grid_avg_5",
+      "label": "Average grid, last 5",
+      "importance": -0.002
+    },
+    {
+      "feature": "career_starts",
+      "label": "Career starts",
+      "importance": -0.0023
+    },
+    {
+      "feature": "season_form_rel",
+      "label": "Season form vs best in field",
+      "importance": -0.0028
+    },
+    {
+      "feature": "season_form",
+      "label": "Form this season",
+      "importance": -0.0035
+    },
+    {
+      "feature": "sprint_score",
+      "label": "Sprint result",
+      "importance": -0.0041
+    },
+    {
+      "feature": "last_finish",
+      "label": "Result in previous race",
+      "importance": -0.0053
+    },
+    {
+      "feature": "drv_form_5",
+      "label": "Driver form, last 5 races",
+      "importance": -0.0059
+    },
+    {
+      "feature": "con_pace_3_rel",
+      "label": "Car pace vs fastest team",
+      "importance": -0.0064
+    }
+  ],
+  "trained_through": "2026 Qatar Grand Prix",
+  "data_through": "2026 Qatar Grand Prix",
+  "n_training_rows": 11042
+}
