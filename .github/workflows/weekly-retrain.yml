@@ -41,4 +41,4 @@ jobs:
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
-          git push --force "https://user:${HF_TOKEN}@huggingface.co/spaces/${{ vars.HF_SPACE }}" HEAD:main
+          hf upload "${{ vars.HF_SPACE }}" . --repo-type space --exclude ".git/*" --exclude ".github/*" --commit-message "Weekly data refresh and retrain"
