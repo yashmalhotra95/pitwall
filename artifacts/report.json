@@ -72,7 +72,7 @@
     "Baseline: pole sitter wins": {
       "races": 153,
       "top1_acc": 0.5686,
-      "top3_acc": 0.6471,
+      "top3_acc": 0.6405,
       "log_loss": 5.8889,
       "brier": 0.8559
     },
@@ -86,7 +86,7 @@
     "Baseline: championship leader wins": {
       "races": 153,
       "top1_acc": 0.451,
-      "top3_acc": 0.5229,
+      "top3_acc": 0.5294,
       "log_loss": 7.1809,
       "brier": 1.0631
     },
@@ -307,7 +307,7 @@
       "2020": {
         "races": 17,
         "top1_acc": 0.5882,
-        "top3_acc": 0.8235,
+        "top3_acc": 0.7647,
         "log_loss": 5.6887,
         "brier": 0.8235
       },
@@ -409,7 +409,7 @@
       "2020": {
         "races": 17,
         "top1_acc": 0.5294,
-        "top3_acc": 0.7059,
+        "top3_acc": 0.6471,
         "log_loss": 5.865,
         "brier": 0.8794
       },
@@ -437,7 +437,7 @@
       "2024": {
         "races": 24,
         "top1_acc": 0.3333,
-        "top3_acc": 0.4167,
+        "top3_acc": 0.5,
         "log_loss": 8.7595,
         "brier": 1.2896
       },
@@ -460,7 +460,7 @@
       "2020": {
         "races": 17,
         "top1_acc": 0.6471,
-        "top3_acc": 0.7059,
+        "top3_acc": 0.6471,
         "log_loss": 4.9168,
         "brier": 0.7353
       },
@@ -502,7 +502,7 @@
       "2026": {
         "races": 22,
         "top1_acc": 0.1364,
-        "top3_acc": 0.1818,
+        "top3_acc": 0.2273,
         "log_loss": 11.9316,
         "brier": 1.7273
       }
